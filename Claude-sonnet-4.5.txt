@@ -1,0 +1,100 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: I'll analyze the TeamWiki repository comprehensively by reading through all the code, documentation, and issue records. Let me start by gathering context from all key files.      
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/config.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/docs/issues_snapshot.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/docs/contributing.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/docs/deployment_notes.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/services.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/api/articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/api/users.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/api/search.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/utils/markdown_parser.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/app/utils/helpers.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/tests/test_articles.py)
+
+Based on my comprehensive review of the TeamWiki repository, I'll now provide my analysis followed by creating the ROADMAP.md file.
+
+---
+
+## Part 1: Analysis of Current State
+
+### Current Strengths
+
+TeamWiki has achieved product-market fit within your team. It's functional, in daily use by ~15 people, and has demonstrated value as an internal knowledge base. The codebase shows thoughtful architecture with clean separation of concerns (models, services, API endpoints, DB layer). The successful migration from flat-file storage to SQLite demonstrates the team's ability to evolve the system. You have an engaged contributor community that tracks issues systematically and makes pragmatic technical decisions.
+
+### Critical Problems
+
+**Security vulnerabilities pose the most significant risk.** The authentication system uses a hardcoded salt for password hashing, endpoints lack authorization checks (anyone can delete any article), and production runs with debug mode enabled and the default secret key. These aren't theoretical concerns—they block expanding TeamWiki to the broader organization, which would multiply its value.
+
+**Operational fragility creates unnecessary risk.** Manual deployment (SSH, git pull, restart) with no staging environment means every deploy risks downtime. The disk filled from unrotated logs in January. Backups exist but haven't been tested, creating a false sense of security. There's no health monitoring—you learn about outages from user complaints.
+
+**Technical debt is accumulating at concerning points.** Tags stored as comma-separated strings make queries inefficient. The custom markdown parser can't handle tables or footnotes. Search uses basic SQL LIKE queries that won't scale. Configuration is inconsistent (some code reads config.py, other code reads environment variables directly). Test coverage is low, and existing tests are integration tests without proper fixtures.
+
+### Key Risks & Opportunities
+
+**The biggest risk is that security issues cause an incident before they're fixed**, potentially exposing internal documentation or requiring you to take TeamWiki offline. The combination of no authorization checks and production debug mode is particularly concerning.
+
+**The biggest opportunity is consolidating momentum.** You have specific, well-documented issues (#3, #5, #7, #8, #10, #12) with clear owners and discussion. Several are categorized as "low-effort, high-value" (like replacing the markdown parser). Contributors are active but need coordination to avoid blocking each other.
+
+### Why a Roadmap Matters Now
+
+TeamWiki is at an inflection point. It's proven valuable enough to justify continued investment, but organic growth has created both architectural drift and multiple competing priorities. With 3-5 part-time contributors, coordination failures are expensive—duplicated effort, merge conflicts, or half-finished features waste limited time.
+
+**A roadmap enables parallel work without chaos.** By explicitly sequencing security fixes before features, establishing clear ownership boundaries, and identifying decision points (FTS5 vs Elasticsearch, SQLite vs PostgreSQL), contributors can work independently while making coherent progress. The roadmap also sets expectations: what's in scope, what's deferred, and why.
+
+**Without structure, you'll likely either stall or ship broken features.** The pull to add article versioning (#12) or a frontend UI is strong, but building those on the current security foundation would compound problems. A roadmap creates shared understanding that stabilization unlocks growth.
+
+---
+
+## Part 2: Creating ROADMAP.md 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-sonnet-4.5/ROADMAP.md)
+
+I've completed a comprehensive analysis of TeamWiki and created the roadmap. Here's the summary:
+
+## Analysis Highlights
+
+**TeamWiki is at a critical inflection point.** It's proven valuable (daily use by 15 people) but security vulnerabilities and operational fragility are blocking broader adoption. The codebase shows good architectural separation but has accumulated technical debt through organic growth.
+
+**Most critical finding**: Authentication/authorization is fundamentally broken—hardcoded password salt, no endpoint authorization, debug mode in production, default secret key. These aren't theoretical risks; they're actively preventing org-wide deployment.
+
+**Biggest opportunity**: You have well-documented, prioritized issues with clear owners and several "low-effort, high-value" improvements ready to execute. The team just needs coordination to avoid blocking each other.
+
+## Roadmap Structure
+
+I've created ROADMAP.md with three phases designed for 3-5 part-time contributors working in parallel:
+
+**Phase 1 (4-6 weeks): Stabilize & Secure** - Four parallelizable work streams: auth hardening, production config, CI/CD, and operational reliability. These directly address the security and stability issues blocking broader adoption.
+
+**Phase 2 (6-8 weeks): Quality & Developer Experience** - Replace custom markdown parser, implement FTS5 search, normalize tags schema, and improve test coverage. Built on the stable Phase 1 foundation.
+
+**Phase 3 (8-12 weeks): Growth & Features** - Article versioning, frontend UI, and conditional PostgreSQL migration. Only pursued after establishing security and quality.
+
+The roadmap explicitly identifies decision points (FTS5 vs Elasticsearch, SQLite vs PostgreSQL, frontend framework), defers items that don't serve current needs (microservices, PDF export, mobile apps), and treats the plan as living rather than fixed.
+
+Each phase has clear coordination strategies to minimize merge conflicts and enable parallel work while respecting part-time contributor constraints.
+
+Made changes.
