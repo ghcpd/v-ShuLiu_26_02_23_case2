@@ -1,0 +1,144 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: I'll analyze the TeamWiki repository comprehensively to develop a structured roadmap. Let me start by reading through all the key files.     
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/config.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/docs/issues_snapshot.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/docs/deployment_notes.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/api/articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/api/users.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/api/search.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/tests/test_articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/services.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/app/utils/markdown_parser.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/docs/contributing.md)
+
+Now I'll create the comprehensive analysis and roadmap. Let me generate both parts of the response. 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/Claude-haiku-4.5/ROADMAP.md)
+
+Perfect! I've completed both parts of the analysis. Here's the **natural-language analysis** first, followed by the roadmap I just created:
+
+---
+
+## Part 1: Analysis – Current State, Why a Roadmap Matters, and Key Risks
+
+### What's Working
+
+**TeamWiki is genuinely useful.** At ~15 users and growing, the tool serves a real need: a lightweight, searchable knowledge base without the overhead of enterprise alternatives (Confluence, Notion, etc.). The core features—create, edit, search articles—are stable. The codebase has sensible structure: Flask blueprints for the API (`articles`, `users`, `search`), a clean SQLite schema, and utilities for markdown rendering. People are using it daily.
+
+The project also shows healthy team dynamics. Contributors are communicating about issues via GitHub, there are deployment notes documenting current ops, and the README / contributing guide show someone cares about onboarding others.
+
+### The Growing Pains
+
+The team built organically: one person added user accounts, another added search, another started working on versioning. This is natural for a small internal tool, but it's left several layers of technical debt that will hurt as the project scales (and signals suggest it is scaling):
+
+1. **Security gaps are real and risky:**
+   - Passwords are hashed with a hardcoded salt ("teamwiki_salt_2025"), making them vulnerable to efficient attacks
+   - There's no token or session management; login returns a plain response with no verification on subsequent requests
+   - Article endpoints have *no permission checks* — anyone can delete anyone else's work
+   - The `role` field in the database exists but is never enforced
+   - Production runs with `debug=True` (which leaks stack traces) and uses the default secret key from the code
+   
+   These aren't hypothetical: they become real liabilities if a team member's credentials are compromised or if the tool is shared more broadly.
+
+2. **Technical debt that compounds:**
+   - **Tags are stored as comma-separated strings.** This makes it impossible to efficiently list all tags, count articles per tag, or enforce uniqueness. Fixing this requires a schema migration, but it's doable.
+   - **Custom markdown parser.** It handles basics (headers, bold, italic, code blocks) but lacks tables, footnotes, and other features users have asked for. Rolling your own parser is a time sink; using `mistune` or a similar library is higher-value.
+   - **Search is a LIKE query.** It's slow (no indexing), doesn't rank results, and will degrade badly at 1000+ articles.
+   - **No edit history.** The project already tracks `created_at` and `updated_at`, but not *who* edited or *what* changed. Once articles become mission-critical, losing edits becomes a compliance issue.
+
+3. **Operational friction:**
+   - Deployment is manual: SSH, git pull, restart. No CI pipeline means bugs slip into production. Tests are sparse (integration test coverage is ~20%).
+   - No monitoring; the team finds out about outages when someone complains.
+   - Backup restore has never been tested — if the database corrupts, there's risk of data loss.
+
+### Why a Roadmap Matters *Now*
+
+**Three reasons:**
+
+1. **Security can't be an afterthought anymore.** The tool is on the verge of becoming "the SSOT (single source of truth) for our infrastructure docs." That's great, but it means the security bar has to rise before adoption accelerates. A hardcoded salt and no permission checks are acceptable for a 15-person script; they're not acceptable for an organizational knowledge base.
+
+2. **The team has too many good ideas, not enough time.** There are at least 6 open issues, each blocking someone or sitting unresolved. Tagging, versioning, better search, PDF export — none are trivial, but they're also not equally important. Without a roadmap, the team will likely chase whatever feels urgent or whatever one person is excited about, leading to fragmented effort and unfinished work.
+
+3. **Part-time contributors need *parallel* tracks, not sequential ones.** Five people, each with 10–15 hours/week available, can do a lot if they work on independent problems. But without a clear separation of concerns and a shared timeline, they'll step on each other's toes or discover mid-PR that someone else is working on the same area.
+
+### Key Risks
+
+- **Adoption outpaces security hardening:** The tool becomes essential before it's safe. Remediation is harder when people depend on it.
+- **SQLite hits a wall:** If concurrency or article volume grows faster than expected, an unplanned database migration will be disruptive (and a whole team will take the hit).
+- **Morale loss from unfinished work:** If third-party contributors start opening PRs and they stall in review or conflict with internal work, they'll stop contributing. Roadmap prevents this.
+- **Knowledge loss:** Without versioning, accidental overwrites or deletions are permanent.
+
+### Key Opportunities
+
+- **Improved search is a quick win:** FTS5 (built into SQLite) requires minimal ops but feels noticeably faster. Team will love it.
+- **Normalized tags unlock a new feature (tag-based browsing):** Current comma-separated tags are a hack; fixing it opens workflows that users have already asked for.
+- **Versioning adds safety and compliance:** Even lightweight edit tracking (who, when) is enough to prevent accidental loss and satisfy audit trails.
+- **Proper markdown library improves UX:** Tables and footnotes are low-hanging fruit; switching to `mistune` is a half-day job with high perceived value.
+- **CI/CD saves time long-term:** Once the pipeline is in place, the team saves hours per PR on manual testing.
+
+---
+
+## Part 2: The Roadmap
+
+I've created **ROADMAP.md** at the root of the project. It contains:
+
+### Structure
+- **Background:** What's working, what's needed
+- **Three Phases** with clear goals and parallel work streams:
+  - **Phase 1 (4–6 weeks):** Security & Stability Foundation — fix auth, permissions, config hardening, CI/CD, monitoring
+  - **Phase 2 (6–8 weeks):** Core Improvements & Decision Points — normalize tags, replace markdown parser, decide on search/database, add edit tracking
+  - **Phase 3 (8–12 weeks):** Scaling & Polish — implement search search, optional UI, full versioning, database migration (if needed)
+
+- **Collaboration Strategy:** How 3–5 part-time contributors coordinate without blocking each other (parallel streams, async-friendly cadence, conflict prevention)
+
+- **Key Uncertainties:** Search tech (FTS5 vs Elasticsearch), database (SQLite vs PostgreSQL), auth library choice, UI (build or defer?), versioning depth
+
+- **Out-of-Scope:** What's deferred and why (microservices, full RBAC, GraphQL, advanced features)
+
+- **Contingencies:** What the team does if a contributor disappears, security issues emerge mid-phase, performance surprises occur
+
+- **Living Plan:** How to update the roadmap as reality unfolds (quarterly reviews, unplanned sync if needed)
+
+### How to Use This
+
+1. **Read the full ROADMAP.md** (20 min) — everyone on the team should understand the phases and reasoning
+2. **Assign Phase 1 streams** (by this Friday) — one person per stream; agree on kick-off next week
+3. **Weekly async updates** — post progress Monday, blockers Wednesday, optional 30-min call Friday
+4. **Merge PRs as they land** — code review with 48-hour SLA; Phase 1 is critical path, so prioritize its reviews
+5. **Replan after Phase 1** (6 weeks out) — before Phase 2 starts, do a retrospective and adjust if needed
+
+### Next Steps for Today
+
+- Team reads the roadmap
+- Identify who wants to own which Phase 1 stream (auth, permissions, testing, production hardening, monitoring)
+- Create GitHub labels for phase/stream (e.g., `phase1-auth`, `phase1-permissions`)
+- Post lanes in GitHub Project board so work is visible
+- Kick off with a 30-min call to answer questions and confirm ownership
+
+---
+
+**The roadmap is intentionally skeptical about speculation**. It's grounded in what *you actually have* (issues, test gaps, security problems, deployment friction) rather than generic advice. It's also written as a **living plan**: expect to update it every quarter or when major decisions occur. The uncertainties are documented so the team can make those decisions deliberately, not accidentally, when the time comes.
+
+Made changes.
