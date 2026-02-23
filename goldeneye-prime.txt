@@ -1,0 +1,74 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/docs/issues_snapshot.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/docs/deployment_notes.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/docs/contributing.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/tests/test_articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/services.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/api/users.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/api/search.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/api/articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/utils/markdown_parser.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/config.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-prime/ROADMAP.md)
+
+## 🧭 TeamWiki Repository Analysis + Roadmap
+
+### ✅ Current Strengths
+- **Simple architecture & easy setup:** `python app/main.py` with SQLite; services.py and blueprints keep things readable.
+- **Active feature attempts:** Auth endpoints (users.py), search endpoint (search.py), markdown rendering (markdown_parser.py), nightly SQLite backups noted in deployment_notes.md.
+- **Documentation present:** README.md, contributing.md, issues_snapshot.md give a clear picture of open issues and informal plans.
+
+### ⚠️ Problems & Risks (Grounded in code/docs)
+- **Security gaps:** Hardcoded salt in `hash_password` (users API), no session/token handling, auth not enforced on article mutations (#8). Secret key defaults to `"dev-secret-key-change-me"`; `debug=True` runs in prod (main.py, deployment_notes.md).
+- **Operational fragility:** No CI/CD (#10), tests skip without fixtures (test_articles.py), no log rotation (logs filled disk once), no health monitoring.
+- **Data/model debt:** Tags stored as CSV in `articles` table (#3), no migrations, versioning/edit history requested (#12) but not present.
+- **Search scalability unclear:** `LIKE` queries in search.py; undecided between SQLite FTS5 vs Elasticsearch (#7).
+- **Markdown limitations:** Custom parser misses tables/footnotes (#5) and lacks sanitization.
+- **Config drift:** Some modules ignore config.py, direct env reads scattered (db.py, main.py).
+
+### 💡 Opportunities
+- **Quick wins:** Swap in `mistune` or `markdown` library; add pytest fixtures; basic GitHub Actions; enforce auth & role checks; FTS5 search as low-complexity upgrade.
+- **Incremental migrations:** Normalize tags via small migration; add versioning table; abstract DB to prepare for optional Postgres.
+- **UX uplift:** lightweight UI consuming existing APIs; improve docs and runbooks.
+
+### 🧑‍🤝‍🧑 Why a Roadmap Now
+- Codebase **grew organically** (per README.md) and is now used daily by ~15 people; operational accidents (log fill, debug mode in prod) indicate **rising risk**.
+- Multiple **open issues with cross-cutting dependencies** (auth touches routing, services, DB; search touches schema & infra). Without a plan, contributors will step on each other.
+- **Limited contributor time (3–5 people)** means we need parallelizable chunks, feature flags, and clear deferrals.
+- Upcoming decisions (**search backend, DB backend, auth strategy**) affect architecture; capturing these as decision points avoids rework.
+
+---
+
+## 📄 ROADMAP.md created
+I’ve added ROADMAP.md at the repo root, tailored to this codebase. It includes:
+- **Background/current state**
+- **Three phases** (Stabilize → Feature completeness → UX/scale)
+- **Parallel work strategy** for 3–5 contributors (file/service-specific splits)
+- **Decision points & uncertainties** (auth token strategy, FTS vs ES, migration tooling)
+- **Deferred items** and rationale (Elasticsearch, microservices, PDF export, advanced diffing)
+
+You can open it at ROADMAP.md in the repository.
+
+> 🔧 Next steps: Align owners for Phase 1 tasks (auth hardening, CI/tests, config hygiene) and create corresponding GitHub issues referencing concrete files (users.py, articles.py, db.py, tests). Use the roadmap as a living doc—update after each sprint/retro.
+
+Made changes.
