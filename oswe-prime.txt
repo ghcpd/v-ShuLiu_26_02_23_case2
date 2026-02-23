@@ -1,0 +1,96 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/README.md)
+
+Open config, code to infer state.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/config.py)
+
+Look at app files.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/main.py)
+
+Open db, models, services.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/api/articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/api/users.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/api/search.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/services.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/utils/markdown_parser.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/app/utils/helpers.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/tests/test_articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/docs/issues_snapshot.md)
+
+### 📌 Current State of the Repository
+
+After reading through the entire codebase, docs and snapshot of issues, here is what stands out:
+
+- **Functional but organic growth** – the service started as a simple Markdown HTTP server and now runs on Flask with SQLite, user accounts, search, and tagging. It’s used daily by ~15 people.
+- **Code fragmentation** – configuration is scattered (config.py vs direct `os.environ` accesses), there are hand‑rolled utilities (markdown parser, password hashing) alongside notes to replace them, and commented‑out WIP Elasticsearch code.
+- **Minimal testing & tooling** – only two very high‑level integration tests exist, and there’s no CI pipeline (issue #10). Workflows are manual.
+- **Known technical debt** – issues snapshot documents recurring discussions: tags stored as CSV, custom Markdown renderer, search scalability, bare‑bones auth, database choice, lack of version history, manual deploys… and the comments in code reference these same problems.
+- **Team dynamics** – multiple contributors have touched different areas, often independently. The docs snapshot shows active debate on direction but no central plan.
+
+### ⚠️ Why a Roadmap Matters Now
+
+This project is at a tipping point:
+
+1. **Solid adoption but growing expectations** – daily users are asking for features (edit history, better search, UI) while the backend still carries cruft from its early days. Without coordination, work conflicts or duplications are likely.
+2. **Technical debt is accumulating** – every open issue hints at a different architectural choice. Left unmanaged, the codebase will become harder to maintain and onboard new helpers.
+3. **Limited maintainer bandwidth** – contributors are part‑time; they need clarity on what to work on without stepping on each other’s toes. A roadmap gives them alignment.
+4. **Risk of “yak shaving”** – without a plan, the team could chase low‑impact tweaks instead of shipping anything meaningful.
+
+Thus, a structured but lightweight roadmap is the right response: it’ll surface dependencies, prioritise work, and make it easy for 3‑5 people to collaborate in parallel over the next few quarters.
+
+### 🔍 Key Risks & Opportunities
+
+| Risk | Why it matters | Opportunity |
+|------|---------------|-------------|
+| **Auth/permissions holes** | Any user can delete articles; salt hard‑coded; no sessions. Risk if opened org‑wide. | Build proper auth now and safely expand user base. |
+| **Search scalability decision undecided** | Can’t choose between SQLite FTS5 and Elasticsearch without data projections. | Experiment with FTS5 and defer ES unless traffic demands it. |
+| **Database migration friction** | Some code still assumes flat files/SQLite; moving to Postgres will require effort. | Use migration planning to clean up code and support multi‑env. |
+| **Lack of CI/CD** | Manual deploys are error‑prone; tests are sparse. | Adding CI will catch regressions and make contributions easier. |
+| **Technical debt around tags, markdown, versioning** | These pain points recur but have low urgency individually. | Each is a low‑effort win if tackled in planned phases.
+
+### 📁 Next Step
+
+Create a `ROADMAP.md` at the project root outlining:
+
+- Background & motivation.
+- Phases with concrete goals.
+- Collaborative strategy for contributors.
+- Decision points / uncertainties.
+- Out‑of‑scope items and rationale.
+
+This roadmap should be treated as a living document; it can be updated as decisions are made or priorities shift.
+
+I'll now add that file.
+
+
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-prime/ROADMAP.md)
+
+✅ **Roadmap created** at ROADMAP.md with background, phased goals, collaboration strategy, decision points, and out‑of‑scope items tailored to this repo.
+
+### 📄 Summary of Actions
+
+- Reviewed all source files, tests, and documentation to understand strengths and weaknesses.
+- Identified key risks (auth gaps, search scalability, manual deploys, missing tests) and opportunities (swap markdown parser, normalise tags, add CI).
+- Explained why a structured roadmap is necessary now: organic growth, multiple maintainers, accumulating technical debt, and limited time.
+- Developed a three‑phase roadmap, emphasising parallel work for 3–5 part‑time contributors and highlighting uncertainties and explicit deferrals.
+
+> **Next step for the team:** Share the roadmap with the rest of the contributors, link it in `CONTRIBUTING.md` or issue tracker, and start picking Phase 1 tasks.
+
+Let me know if you’d like help converting any of the ticket ideas into concrete issues or setting up a GitHub Project board!
+
+Made changes.
