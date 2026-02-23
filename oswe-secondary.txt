@@ -1,0 +1,91 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/README.md)
+
+Review other code to assess features. let's read app/main.py.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/main.py)
+
+Check other code for db, models, services.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/db.py)
+
+Look at api endpoints.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/api/articles.py)
+
+Now search endpoint.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/api/search.py)
+
+Users endpoints.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/api/users.py)
+
+services and models.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/services.py)
+
+utils files.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/utils/markdown_parser.py)
+
+helper.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/utils/helpers.py)
+
+models file.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/app/models.py)
+
+There is tests/test_articles.py.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/tests/test_articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/docs/issues_snapshot.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/docs/contributing.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/docs/deployment_notes.md)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/oswe-secondary/ROADMAP.md)
+
+📋 **Repository Analysis and Need for a Roadmap**
+
+TeamWiki is a small but actively used internal knowledge‑base. The code began as a quick script and has accreted features over time—user accounts, tagging, search, and a move from flat files to SQLite. The existing functionality is sufficient for daily use by ~15 people and contributes to the project's strength: *it works and people depend on it*.
+
+However, the snapshot of the repo shows a number of problems and technical risks:
+
+- **Organic growth & technical debt**: several modules (db access, markdown parsing, search) bear comments like “we talked about…”, “TODO”, and “should…”. Legacy flat‑file patterns linger alongside newer SQLite code.
+- **Security gaps**: password hashing uses a hard‑coded salt, there’s no session/token support, roles aren’t enforced, and production still runs with `debug=True` and the default secret key.
+- **Operational fragility**: deployment is manual with no CI/CD, backups exist but have never been tested, logs aren’t rotated, and the database is single‑file SQLite (risking concurrency and corruption).
+- **Sparse tests**: only a couple of integration‑style tests exist, with `pytest.skip` if the database isn’t there. Coverage is near zero.
+- **Open, undecided issues**: issues_snapshot.md lists half‑a‑dozen threads (#3 tags, #5 markdown, #7 search choice, #8 auth, #10 CI/CD, #12 versioning) that touch multiple areas—yet no ordered plan.
+- **Scaling unknowns**: search uses `LIKE`, comments mention possible Elasticsearch or SQLite FTS5; PostgreSQL migration is “talked about but not started”.
+
+These problems create **risks** of security breaches, data loss, poor performance, and wasted contributor effort. At the same time there are **opportunities** for quick wins (switch markdown parser, add basic CI, normalize tags) and for establishing better processes that will support future growth.
+
+Given we have only a handful of part‑time maintainers, a **structured roadmap is essential** now. It will help the team:
+
+1. **Coordinate**: let 3–5 contributors pick independent areas to work on without stepping on one another.
+2. **Clarify priorities**: show what’s critical (security, backups) versus what can wait.
+3. **Surface decisions**: highlight choices (e.g. FTS vs ES, SQLite vs Postgres) whose outcomes will affect multiple tasks.
+4. **Document scope**: explicitly defer some nice‑to‑have features so they don’t steal scarce time.
+5. **Adapt**: treat the roadmap as a living document, updating it as uncertainties resolve.
+
+---
+
+### 🚀 What's Next
+
+A ROADMAP.md was added to the repo root. It lays out:
+
+- **Background** summarizing the state and why a roadmap matters.
+- **Phases** with clear goals for stabilization, functionality improvement, and scaling.
+- A **collaboration strategy** that lets contributors parallelize work across independent tracks.
+- **Key decision points** that could change the plan.
+- An explicit **out‑of‑scope/ deferred list** to keep the team focused.
+
+Please open the file and share it with the team—updates will be expected as discussions progress.
+
+Made changes.
