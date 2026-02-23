@@ -1,0 +1,4 @@
+flask==3.0.0
+pytest>=7.0
+# markdown   # considering adding this, see issue #5
+# elasticsearch>=8.0  # if we go the ES route, see issue #7
