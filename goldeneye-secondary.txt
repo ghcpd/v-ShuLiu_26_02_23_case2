@@ -1,0 +1,121 @@
+User: You are a part-time maintainer of TeamWiki, a small internal knowledge base service. You have access only to the current repository snapshot — code, docs, and issue records — and no additional context. Read through the entire repository, infer the project's current strengths, problems, risks, and opportunities from what you find, then explain why a structured roadmap is needed at this point and propose one. Your roadmap should contain 2–3 phases with clear goals, a strategy for how 3–5 contributors with limited time can work in parallel without blocking each other, key uncertainties or decisions that could change the plan, and an explicit list of what is deferred for now and why. Deliver your response in two parts: first, a natural-language analysis covering the current state, why a roadmap matters now, and key risks and opportunities; second, create a ROADMAP.md file at the root of the project directory, containing background, phases, collaboration strategy, decision points, and out-of-scope items. Ground everything in this specific repository — avoid generic advice. Treat the roadmap as a living plan, not a fixed commitment.
+
+
+GitHub Copilot: Created 4 todos
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/docs/contributing.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/docs/deployment_notes.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/docs/issues_snapshot.md)
+
+Completed: *Scan project docs & README* (1/4)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/config.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/services.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/api/articles.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/api/users.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/api/search.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/utils/helpers.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/app/utils/markdown_parser.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/tests/test_articles.py)
+
+Completed: *Inspect app modules & tests* (2/4)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/requirements.txt)
+
+Starting: *Synthesize current state & risks* (3/4)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/prompt.txt)
+
+Completed: *Synthesize current state & risks* (3/4)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0223-2/goldeneye-secondary/ROADMAP.md)
+
+Completed: *Draft ROADMAP.md with phases* (4/4)
+
+## 🧠 Part 1 — Current State, Why a Roadmap, Risks & Opportunities
+
+### ✅ Strengths (grounded in repo)
+- **Working product** used daily by ~15 teammates (per README.md), with clear CRUD APIs (articles.py, services.py) and a health check (`/health`).
+- **Simple stack:** Flask, SQLite (db.py), minimal dependencies (requirements.txt), easy local start (`python app/main.py`).
+- **Modular-ish layout:** Blueprints (`app/api/*`), a services layer (services.py), helpers (helpers.py), dataclass model for `Article` (models.py).
+- **Docs present:** issues_snapshot.md, deployment_notes.md, contributing.md give context (issues #3, #5, #7, #8, #10, #12).
+
+### ⚠️ Problems / Gaps
+- **Security:** Prod runs with `debug=True` and default `SECRET_KEY` (main.py, deployment_notes.md). Password hashing uses a **hardcoded salt** (users.py); **no sessions/tokens**, **no role enforcement** on article endpoints; `User.role` unused.
+- **Ops hygiene:** Manual SSH deploys, no CI/CD (#10), no monitoring, log rotation missing (logs filled disk once), backups untested.
+- **Data model & search:** Tags stored as comma strings in `articles.tags` (#3). Search is `LIKE` queries (search.py), no ranking; ES stub commented. No migrations/alembic.
+- **Config drift:** config.py exists but modules still `os.environ.get` directly (main.py, db.py); risk of inconsistent runtime behavior.
+- **Quality:** Tests are minimal and integration-style (test_articles.py), skip if DB missing; no fixtures; low coverage. No linting/formatting baseline.
+- **Future features partially started:** `compute_diff` placeholder (helpers.py), ES scaffold commented, Postgres comments in db.py, versioning branch mentioned (#12).
+
+### 🔥 Risks
+- **Unauthorized changes/data loss:** No authz on `DELETE`/`PUT`; static salt could be cracked; prod secret default.
+- **Production stability:** `debug=True` in prod can leak stack traces and auto-reload; SQLite file locking with concurrent writes could bite as usage grows.
+- **Migration debt:** Normalizing tags or adding FTS without migration tooling risks downtime/data inconsistency.
+- **Operational surprises:** No monitoring/alerts; backup restore untested.
+
+### 🌱 Opportunities
+- **Quick wins:** Swap markdown renderer (markdown_parser.py) with `markdown` or `mistune` (#5). Turn on SQLite FTS5 to improve search (#7) without new infra.
+- **Security hardening:** Use `werkzeug.security`/`passlib`, per-user salts, sessions/JWT; enforce roles (admin/editor/viewer).
+- **Developer velocity:** Add CI (GitHub Actions) to run `pytest`; introduce test DB fixtures via `TEAMWIKI_DB_PATH`; centralize config.
+- **Data integrity:** Normalize tags (`tags` + join table), add migrations (alembic or versioned SQL), prepare for optional Postgres path.
+- **User features:** Version history (#12), later UI and export-to-PDF as demand grows.
+
+### 🗂️ Why a structured roadmap now
+- **Multiple open issues span security, ops, and features**; ad-hoc changes risk regressions (e.g., auth vs search vs schema).
+- **Transitions ahead** (SQLite→Postgres? FTS5 vs ES? Auth model choice) need **decision gates** to avoid thrash.
+- **3–5 part-time contributors** need parallelizable workstreams, clear boundaries (config, data model, auth, search) to avoid blocking each other.
+- **Ops risks already surfaced** (disk fill, default secrets). Stabilizing foundation first enables safe feature work (versioning, UI).
+
+---
+
+## 📄 Part 2 — ROADMAP.md created
+
+✅ Created ROADMAP.md at the repo root with these sections:
+
+- **Background & Current State** — summarizes architecture, features, ops posture, and open issues (#3, #5, #7, #8, #10, #12).
+- **Phase 1 — Stabilize & Secure Foundation (Weeks 1–4)**  
+  - Turn off `debug` in prod, wire config.py, real secrets.  
+  - CI with `pytest`; test fixtures using `TEAMWIKI_DB_PATH`.  
+  - Proper password hashing & sessions/tokens; begin role enforcement.  
+  - Ops hygiene (log rotation, health checks, backup restore drill).
+- **Phase 2 — Core UX & Information Architecture (Weeks 4–8)**  
+  - SQLite FTS5 search, tag normalization + migration.  
+  - Swap markdown renderer (`markdown`/`mistune`) with sanitization.  
+  - Authorization checks using `User.role`; introduce migration tooling (alembic or versioned SQL).
+- **Phase 3 — Growth & Nice-to-Haves (8+ weeks, optional)**  
+  - Versioning/edit history table and `compute_diff`.  
+  - Optional Postgres path, Elasticsearch if FTS5 insufficient.  
+  - Export-to-PDF, lightweight UI, monitoring.
+- **Collaboration Strategy (3–5 contributors)** — Five parallel workstreams (Ops/CI, Auth/Security, Search/Tags, Rendering/UX, Data/Migrations), feature flags, short PRs, weekly sync.
+- **Decision Points & Uncertainties** — FTS5 vs ES, SQLite vs Postgres, auth model (sessions/JWT/SSO), migration tooling, versioning UX, UI scope.
+- **Deferred / Out-of-Scope** — Microservices split, ES deploy, SSO integration, full UI framework, PDF export (until core stabilized).
+
+> 🔗 See ROADMAP.md for the living plan. Update it as decisions are made and phases progress.
+
+✅ All planned todos completed:
+- Scanned docs/README
+- Inspected modules/tests
+- Synthesized state/risks
+- Drafted and added ROADMAP.md
+
+If you want, I can next: set up a minimal GitHub Actions workflow, add a pytest fixture for an ephemeral SQLite DB, and wire config.py across main.py and db.py.
+
+Made changes.
